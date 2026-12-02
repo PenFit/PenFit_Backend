@@ -2,6 +2,8 @@ package com.penfit.penfit.domain.passport.service;
 
 import com.penfit.penfit.domain.rehearsal.event.RehearsalAnalysisRequested;
 import com.penfit.penfit.global.error.ErrorCode;
+import io.micrometer.core.instrument.Counter;
+import io.micrometer.core.instrument.MeterRegistry;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
@@ -16,12 +18,18 @@ import java.util.concurrent.RejectedExecutionException;
 public class PassportAnalysisLauncher {
 
     private final ThreadPoolTaskExecutor aiTaskExecutor;
+    private final ThreadPoolTaskExecutor aiFallbackExecutor;
     private final PassportAnalysisService passportAnalysisService;
+    private final Counter rejectedCounter;
 
     public PassportAnalysisLauncher(@Qualifier("aiTaskExecutor") ThreadPoolTaskExecutor aiTaskExecutor,
-                                    PassportAnalysisService passportAnalysisService) {
+                                    @Qualifier("aiFallbackExecutor") ThreadPoolTaskExecutor aiFallbackExecutor,
+                                    PassportAnalysisService passportAnalysisService,
+                                    MeterRegistry meterRegistry) {
         this.aiTaskExecutor = aiTaskExecutor;
+        this.aiFallbackExecutor = aiFallbackExecutor;
         this.passportAnalysisService = passportAnalysisService;
+        this.rejectedCounter = meterRegistry.counter("ai.analysis.rejected");
     }
 
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
@@ -29,9 +37,26 @@ public class PassportAnalysisLauncher {
         try {
             aiTaskExecutor.execute(() -> passportAnalysisService.analyze(event.rehearsalId()));
         } catch (RejectedExecutionException e) {
+            rejectedCounter.increment();
             log.error("AI 분석 대기열이 가득 참 rehearsalId={}", event.rehearsalId());
-            passportAnalysisService.markFailed(event.rehearsalId(),
-                    ErrorCode.AI_SERVER_ERROR, "분석 요청이 몰려 처리하지 못했어요. 다시 시도해주세요.");
+            recordRejection(event.rehearsalId());
+        }
+    }
+
+    private void recordRejection(Long rehearsalId) {
+        try {
+            aiFallbackExecutor.execute(() -> markRejected(rehearsalId));
+        } catch (RejectedExecutionException e) {
+            log.error("거절 기록 대기열도 가득 참 rehearsalId={}", rehearsalId, e);
+        }
+    }
+
+    private void markRejected(Long rehearsalId) {
+        try {
+            passportAnalysisService.markFailed(rehearsalId,
+                    ErrorCode.AI_RATE_LIMITED, ErrorCode.AI_RATE_LIMITED.getMessage());
+        } catch (RuntimeException e) {
+            log.error("거절 기록 실패 rehearsalId={}", rehearsalId, e);
         }
     }
 }
