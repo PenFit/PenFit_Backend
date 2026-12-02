@@ -139,6 +139,12 @@ spring:
   jpa:
     show-sql: true
 
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,metrics
+
 penfit:
   cookie:
     secure: false
