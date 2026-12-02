@@ -1,0 +1,69 @@
+{
+  "config": {
+    "ANALYSIS_VUS": 40,
+    "BROWSE_VUS": 10,
+    "DURATION": "90s",
+    "AI_DELAY": "10"
+  },
+  "analysis_accept_202_ms": {
+    "avg": 25.075,
+    "p(50)": 25,
+    "p(95)": 46.24999999999999,
+    "max": 51
+  },
+  "analysis_total_ms": {
+    "max": 30350,
+    "avg": 5333.75,
+    "p(50)": 1029,
+    "p(95)": 20810.79999999998
+  },
+  "plan_sync_ms": {
+    "avg": 10035.4,
+    "p(50)": 10034,
+    "p(95)": 10038,
+    "max": 10038
+  },
+  "read_users_me_ms": {
+    "avg": 5.519101123595505,
+    "p(50)": 5,
+    "p(95)": 8,
+    "max": 81
+  },
+  "read_users_me_errors": {
+    "fails": 1780,
+    "rate": 0,
+    "passes": 0
+  },
+  "plan_sync_errors": {
+    "rate": 0,
+    "passes": 0,
+    "fails": 10
+  },
+  "analysis_completed": {
+    "count": 10,
+    "rate": 0.11026692955184808
+  },
+  "analysis_failed": {
+    "count": 30,
+    "rate": 0.33080078865554424
+  },
+  "analysis_poll_timeout": {},
+  "executor_queued": {
+      "avg": 0.8888888888888888,
+      "p(50)": 0,
+      "p(95)": 6,
+      "max": 6
+    },
+  "executor_active": {
+      "avg": 1.1111111111111112,
+      "p(50)": 0,
+      "p(95)": 4,
+      "max": 4
+    },
+  "executor_rejected_total": {
+      "p(50)": 30,
+      "p(95)": 30,
+      "max": 30,
+      "avg": 29.666666666666668
+    }
+}
