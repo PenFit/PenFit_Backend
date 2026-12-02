@@ -81,8 +81,9 @@ FastAPI가 150~250MB를 쓰면 안전 마진이 사라진다. 별도 호스팅 �
 
 5. **도메인** — DuckDNS 에서 서브도메인을 만들고 `current ip` 에 인스턴스 공인 IP를 등록한다.
    Caddy가 Let's Encrypt 인증서를 자동 발급한다.
-   프론트엔드는 Vercel rewrites 로 `/api/*` 를 이 주소로 프록시한다. 브라우저 기준 동일 출처가 되어
-   Refresh Token 쿠키가 퍼스트파티로 동작하고 CORS 설정도 필요 없다.
+   프론트엔드는 Vercel rewrites 로 `/api/v1/auth/*` 만 이 주소로 프록시한다. 인증 요청이 브라우저 기준
+   동일 출처가 되어 Refresh Token 쿠키가 퍼스트파티로 동작한다. 그 외 API 는 이 주소를 직접 호출하므로
+   `CORS_ALLOWED_ORIGINS` 에 프론트엔드 주소가 들어 있어야 한다.
 
 ## GitHub 설정
 
