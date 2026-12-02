@@ -34,8 +34,11 @@ public class AiClient {
     private final AiProperties properties;
     private final AiCallLogger aiCallLogger;
     private final ObjectMapper objectMapper;
+    private final AiConcurrencyLimiter limiter;
 
-    public AiClient(AiProperties properties, AiCallLogger aiCallLogger, ObjectMapper objectMapper) {
+    public AiClient(AiProperties properties, AiCallLogger aiCallLogger, ObjectMapper objectMapper,
+                    AiConcurrencyLimiter limiter) {
+        this.limiter = limiter;
         this.properties = properties;
         this.aiCallLogger = aiCallLogger;
         this.objectMapper = objectMapper;
@@ -47,6 +50,18 @@ public class AiClient {
     }
 
     public <T> T call(AiApi api, Object request, Class<T> responseType, Long userId) {
+        if (!api.isConcurrencyLimited()) {
+            return doCall(api, request, responseType, userId);
+        }
+        limiter.acquire();
+        try {
+            return doCall(api, request, responseType, userId);
+        } finally {
+            limiter.release();
+        }
+    }
+
+    private <T> T doCall(AiApi api, Object request, Class<T> responseType, Long userId) {
         long startedAt = System.currentTimeMillis();
         try {
             String body = clients.get(api).post()

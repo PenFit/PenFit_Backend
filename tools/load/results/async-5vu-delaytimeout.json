@@ -1,0 +1,57 @@
+{
+  "config": {
+    "ANALYSIS_VUS": 5,
+    "BROWSE_VUS": 3,
+    "DURATION": "25s",
+    "AI_DELAY": "timeout"
+  },
+  "analysis_accept_202_ms": {
+    "avg": 17.6,
+    "p(50)": 18,
+    "p(95)": 18,
+    "max": 18
+  },
+  "analysis_total_ms": {
+    "max": 9135,
+    "avg": 6300.4,
+    "p(50)": 7110,
+    "p(95)": 8730.199999999999
+  },
+  "plan_sync_ms": {},
+  "read_users_me_ms": {
+      "p(95)": 12,
+      "max": 18,
+      "avg": 9.081632653061224,
+      "p(50)": 9
+    },
+  "read_users_me_errors": {
+      "rate": 0,
+      "passes": 0,
+      "fails": 147
+    },
+  "plan_sync_errors": {},
+  "analysis_completed": {},
+  "analysis_failed": {
+          "count": 5,
+          "rate": 0.19789828067952728
+        },
+  "analysis_poll_timeout": {},
+  "executor_queued": {
+            "avg": 0.48,
+            "p(50)": 0,
+            "p(95)": 3,
+            "max": 3
+          },
+  "executor_active": {
+            "max": 2,
+            "avg": 0.6,
+            "p(50)": 0,
+            "p(95)": 2
+          },
+  "executor_rejected_total": {
+            "avg": 0,
+            "p(50)": 0,
+            "p(95)": 0,
+            "max": 0
+          }
+}

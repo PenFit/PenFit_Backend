@@ -124,6 +124,7 @@ penfit:
     base-url: ${AI_BASE_URL}
     api-key: ${AI_INTERNAL_API_KEY}
     connect-timeout: 3s
+    max-concurrent-calls: 10
     timeout:
       passport: 90s
       pension-plan: 90s
@@ -137,6 +138,12 @@ spring:
       on-profile: dev
   jpa:
     show-sql: true
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,metrics
 
 penfit:
   cookie:

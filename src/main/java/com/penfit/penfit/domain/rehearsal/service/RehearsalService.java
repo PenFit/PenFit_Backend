@@ -28,6 +28,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 @Service
@@ -101,7 +102,7 @@ public class RehearsalService {
 
     @Transactional
     public RehearsalDetailResponse complete(Long userId, Long rehearsalId) {
-        Rehearsal rehearsal = requireOwnedRehearsal(userId, rehearsalId);
+        Rehearsal rehearsal = requireOwnedRehearsalForUpdate(userId, rehearsalId);
         if (!rehearsal.isInProgress()) {
             throw new BusinessException(ErrorCode.REHEARSAL_NOT_IN_PROGRESS);
         }
@@ -117,7 +118,7 @@ public class RehearsalService {
 
     @Transactional
     public RehearsalDetailResponse retryAnalysis(Long userId, Long rehearsalId) {
-        Rehearsal rehearsal = requireOwnedRehearsal(userId, rehearsalId);
+        Rehearsal rehearsal = requireOwnedRehearsalForUpdate(userId, rehearsalId);
         if (!rehearsal.isFailed()) {
             throw new BusinessException(ErrorCode.REHEARSAL_RETRY_NOT_ALLOWED);
         }
@@ -139,8 +140,15 @@ public class RehearsalService {
     }
 
     private Rehearsal requireOwnedRehearsal(Long userId, Long rehearsalId) {
-        Rehearsal rehearsal = rehearsalRepository.findById(rehearsalId)
-                .orElseThrow(() -> new BusinessException(ErrorCode.REHEARSAL_NOT_FOUND));
+        return requireOwned(userId, rehearsalRepository.findById(rehearsalId));
+    }
+
+    private Rehearsal requireOwnedRehearsalForUpdate(Long userId, Long rehearsalId) {
+        return requireOwned(userId, rehearsalRepository.findByIdForUpdate(rehearsalId));
+    }
+
+    private Rehearsal requireOwned(Long userId, Optional<Rehearsal> found) {
+        Rehearsal rehearsal = found.orElseThrow(() -> new BusinessException(ErrorCode.REHEARSAL_NOT_FOUND));
         if (!rehearsal.isOwnedBy(userId)) {
             throw new BusinessException(ErrorCode.REHEARSAL_FORBIDDEN);
         }

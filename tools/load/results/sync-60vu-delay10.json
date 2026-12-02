@@ -1,0 +1,37 @@
+{
+  "config": {
+    "SYNC_VUS": 60,
+    "BROWSE_VUS": 10,
+    "DURATION": "45s",
+    "PLAN_DELAY": "10"
+  },
+  "plan_sync_ms": {
+    "avg": 1693.4833333333333,
+    "p(50)": 28.5,
+    "p(95)": 10033,
+    "max": 10062
+  },
+  "plan_sync_errors": {
+    "fails": 10,
+    "rate": 0.8333333333333334,
+    "passes": 50
+  },
+  "read_users_me_ms": {
+    "avg": 6.926966292134831,
+    "p(50)": 7,
+    "p(95)": 10,
+    "max": 14
+  },
+  "read_users_me_errors": {
+    "rate": 0,
+    "passes": 0,
+    "fails": 890
+  },
+  "tomcat_threads_busy": {},
+  "hikari_pending": {
+      "p(50)": 0,
+      "p(95)": 0,
+      "max": 0,
+      "avg": 0
+    }
+}
