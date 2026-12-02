@@ -7,10 +7,11 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public enum AiApi {
 
-    PASSPORT("/passport"),
-    PENSION_PLAN("/plan"),
-    PRODUCT_RECOMMENDATION("/product"),
-    SPENDING_MISSION("/transaction");
+    PASSPORT("/passport", false),
+    PENSION_PLAN("/plan", true),
+    PRODUCT_RECOMMENDATION("/product", true),
+    SPENDING_MISSION("/transaction", true);
 
     private final String path;
+    private final boolean concurrencyLimited;
 }
